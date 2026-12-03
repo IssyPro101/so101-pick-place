@@ -16,7 +16,10 @@ done
 echo "Cameras"
 for v in CAMERA1 CAMERA2 CAMERA3; do
   c="${!v:-}"; [ -z "$c" ] && continue
-  [[ "$c" =~ ^[0-9]+$ ]] && c="/dev/video$c"
+  if [[ "$c" =~ ^[0-9]+$ ]]; then  # a camera index: /dev/videoN exists on Linux only, so on macOS just report it
+    [ "$(uname)" = Linux ] || { ok "$v is camera index $c (not checked on macOS: run scripts/03_find_cameras.sh)"; continue; }
+    c="/dev/video$c"
+  fi
   [ -e "$c" ] && ok "$v at $c" || bad "$v not at $c"
 done
 echo "Calibration files"

@@ -9,4 +9,4 @@ run lerobot-teleoperate \
   --robot.type=so101_follower --robot.port="$FOLLOWER_PORT" --robot.id="$FOLLOWER_ID" \
   --robot.cameras="$(build_cameras)" \
   --teleop.type=so101_leader --teleop.port="$LEADER_PORT" --teleop.id="$LEADER_ID" \
-  --fps="$FPS" --display_data=true "${EXTRA[@]}"
+  --fps="$FPS" --display_data=true ${EXTRA[@]+"${EXTRA[@]}"}

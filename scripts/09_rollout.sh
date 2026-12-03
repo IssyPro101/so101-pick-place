@@ -11,4 +11,4 @@ need_port "$FOLLOWER_PORT" follower
 EXTRA=(); [ -n "${MAX_STEP:-}" ] && EXTRA+=(--robot.max_relative_target="$MAX_STEP")
 run lerobot-rollout --strategy.type=base --policy.path="$CKPT" --policy.device="$DEVICE" \
   --robot.type=so101_follower --robot.port="$FOLLOWER_PORT" --robot.id="$FOLLOWER_ID" \
-  --robot.cameras="$(build_cameras)" --task="$TASK" --fps="$FPS" --display_data=true "${EXTRA[@]}" "$@"
+  --robot.cameras="$(build_cameras)" --task="$TASK" --fps="$FPS" --display_data=true ${EXTRA[@]+"${EXTRA[@]}"} "$@"

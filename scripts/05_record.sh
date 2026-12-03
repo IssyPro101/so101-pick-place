@@ -14,4 +14,4 @@ run lerobot-record \
   --dataset.repo_id="$DATASET_ID" --dataset.single_task="$TASK" \
   --dataset.num_episodes="$NUM_EPISODES" --dataset.episode_time_s="$EPISODE_TIME_S" --dataset.reset_time_s="$RESET_TIME_S" \
   --dataset.fps="$FPS" --dataset.push_to_hub="$PUSH_TO_HUB" \
-  --display_data=true "${EXTRA[@]}" "$@"
+  --display_data=true ${EXTRA[@]+"${EXTRA[@]}"} "$@"

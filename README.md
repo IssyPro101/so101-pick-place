@@ -13,6 +13,17 @@ It is a thin set of scripts around the standard `lerobot-*` commands, with one `
 - A computer with an NVIDIA GPU (or Apple silicon) for training. ACT trains in about half an hour on a 16 GB card.
 - Both arms **clamped to the table**.
 
+## macOS
+
+It should work on a Mac (LeRobot supports it), with these differences. **Not tested on a Mac:** it was only run on Linux.
+
+- Skip the `dialout` line. USB serial ports need no permission setup, but macOS asks the terminal for **Camera** access the first time (System Settings → Privacy & Security), and recording's keyboard shortcuts may need **Accessibility** access for your terminal.
+- Ports look like `/dev/tty.usbmodemXXXX` (there is no `/dev/serial/by-id`). `scripts/01_find_ports.sh` lists them. Use the same path every time, and plug the arms in the same order.
+- Cameras have no `/dev/video*` or `/dev/v4l/by-id`: set `CAMERA1=0`, `CAMERA2=1` and check which is which with `scripts/03_find_cameras.sh`. Indexes can change when you plug or unplug a camera.
+- Set `DEVICE=mps` in `config.env`. ACT is the one to try; SmolVLA on `mps` is untested. Training on a Mac is much slower than on an NVIDIA GPU: try a few hundred steps to confirm it runs before committing to a full run.
+- The `v4l2-ctl` exposure tip in the docs is Linux-only. `brew install ffmpeg` (or the conda line) provides ffmpeg.
+- The scripts work with macOS's old default bash 3.2.
+
 ## The path
 
 ```bash
