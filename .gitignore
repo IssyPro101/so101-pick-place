@@ -4,3 +4,6 @@ data/
 __pycache__/
 config.env
 .env
+assets/
+calib/
+programs/generated/

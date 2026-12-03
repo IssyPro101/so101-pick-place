@@ -30,7 +30,8 @@ It should work on a Mac (LeRobot supports it), with these differences. **Not tes
 # 1. Install (once)
 conda create -n lerobot python=3.12 -y && conda activate lerobot
 conda install ffmpeg -c conda-forge -y
-pip install "lerobot[feetech]==0.6.0"
+pip install "lerobot[feetech,kinematics]==0.6.0"
+pip install anthropic            # only for code-as-policy (below)
 # Linux only: allow serial access, then log out and back in
 sudo usermod -aG dialout $USER
 
@@ -74,14 +75,39 @@ Every script accepts `DRY=1` to print the exact `lerobot-*` command instead of r
 | `07_replay.sh` | Replays an episode's actions on the follower |
 | `08_train.sh` | Trains `act` or `smolvla` |
 | `09_rollout.sh` | Runs a checkpoint on the arm |
+| `10_cap.sh` | Code as policy: `calibrate`, `colours`, `prompt`, `gen`, `run`, `ask` |
+| `10a_fetch_urdf.sh` | Downloads the SO-101 URDF code-as-policy needs for kinematics |
 
-## Which policy
+## Two ways to get a pick-and-place
+
+| | Learned policy (ACT, SmolVLA) | **Code as policy** (`python -m cap`), *experimental* |
+|---|---|---|
+| How | Record ~50 demonstrations, train | A language model writes a short program from a sentence; it runs on the arm |
+| Setup | Demonstrations + training time | A 6-point calibration (a few minutes), no training |
+| Perception | Learned from the camera images | Colour blobs from a fixed overview camera (by default) |
+| Good for | Objects and scenes you can demonstrate; messy appearance | Quick start, logic ("sort the reds by the bowl, then stop"), anything you can tell apart by colour |
+| Weak at | Needs data per task; fails if the scene changes | Only sees colours; top-down grasps; objects within 0.10 to 0.30 m of the base |
+
+Code as policy is in [docs/code-as-policy.md](docs/code-as-policy.md). **Experimental: a real vision-guided pick worked on one SO-101 (see its Status for exactly what was and wasn't shown).** Short version:
+
+```bash
+scripts/10a_fetch_urdf.sh                                   # once: the SO-101 model for kinematics
+scripts/10_cap.sh calibrate                                 # once per camera position: 6 hand-guided grasps
+scripts/10_cap.sh colours                                   # check the colour finders see your objects
+scripts/10_cap.sh run programs/example_pick_and_place.py --sim      # no hardware, fake objects
+scripts/10_cap.sh run programs/example_pick_and_place.py --dry-run  # real camera, pretend arm
+export ANTHROPIC_API_KEY=...
+scripts/10_cap.sh ask "put the red block in the bowl" # model writes it, you read it, confirm, it runs
+```
+
+## Which learned policy
 
 - **ACT** is the default. Small, trains from scratch in under an hour, one task per model, and the usual first thing to try. Aim for **50 good episodes** to start; LeRobot's own docs suggest about 50 for SmolVLA too.
 - **SmolVLA** fine-tunes a pretrained 450M base and reads the `TASK` sentence, so it can in principle share one model across tasks. Training takes hours rather than minutes, and its rollout path on the SO-101 is the part we have least evidence for: try ACT first.
 
 ## More
 
+- [docs/code-as-policy.md](docs/code-as-policy.md): the LLM-writes-the-program option, its API, calibration and limits
 - [docs/data-collection.md](docs/data-collection.md): how to record demonstrations that train well
 - [docs/troubleshooting.md](docs/troubleshooting.md): ports swapping, cameras busy, jerky motion, torque left on, calibration mismatch
 - [docs/safety.md](docs/safety.md): short, read it before the first rollout
@@ -91,8 +117,12 @@ Every script accepts `DRY=1` to print the exact `lerobot-*` command instead of r
 ```
 config.env.example   copy to config.env (git-ignored)
 scripts/             numbered in the order you use them
+cap/                 code as policy: arm, kinematics, vision, program checker, runner, tools/ (python -m cap)
+programs/            example programs; generated ones go to programs/generated/ (git-ignored)
+calib/               code-as-policy calibration (git-ignored)
 docs/                collection guide, troubleshooting, safety
-outputs/             created on use: training runs, camera test frames (git-ignored)
+outputs/             created on use: training runs, camera test frames, code-as-policy images (git-ignored)
+assets/              the SO-101 URDF, fetched by 10a_fetch_urdf.sh (git-ignored)
 ```
 
 Datasets are stored by LeRobot under `~/.cache/huggingface/lerobot/<DATASET_ID>` and calibration under `~/.cache/huggingface/lerobot/calibration/`. Nothing is uploaded unless you set `PUSH_TO_HUB=true` and are logged in with `hf auth login`.
