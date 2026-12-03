@@ -1,0 +1,6 @@
+outputs/
+data/
+*.rrd
+__pycache__/
+config.env
+.env
